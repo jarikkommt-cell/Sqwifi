@@ -1,0 +1,354 @@
+name: Build Schedule 11-B APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Flutter project and Android widget
+        run: |
+          flutter create --org com.school --project-name schedule_11b /tmp/app
+          cp pubspec.yaml /tmp/app/
+          rm -rf /tmp/app/lib
+          cp -r lib /tmp/app/lib
+
+          mkdir -p /tmp/app/android/app/src/main/kotlin/com/school/schedule_11b
+          mkdir -p /tmp/app/android/app/src/main/res/drawable
+          mkdir -p /tmp/app/android/app/src/main/res/layout
+          mkdir -p /tmp/app/android/app/src/main/res/xml
+
+          cat << 'EOF' > /tmp/app/android/app/src/main/res/drawable/widget_bg_dark_gold.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#0E0E13" />
+              <stroke android:width="1dp" android:color="#4DD4AF37" />
+              <corners android:radius="20dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > /tmp/app/android/app/src/main/res/drawable/widget_gold_highlight.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+              <solid android:color="#24D4AF37" />
+              <stroke android:width="1dp" android:color="#D4AF37" />
+              <corners android:radius="10dp" />
+          </shape>
+          EOF
+
+          cat << 'EOF' > /tmp/app/android/app/src/main/res/xml/schedule_widget_info.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:initialLayout="@layout/widget_schedule"
+              android:minWidth="220dp"
+              android:minHeight="140dp"
+              android:resizeMode="horizontal|vertical"
+              android:targetCellWidth="4"
+              android:targetCellHeight="3"
+              android:updatePeriodMillis="1800000"
+              android:widgetCategory="home_screen" />
+          EOF
+
+          cat << 'EOF' > /tmp/app/android/app/src/main/res/layout/widget_schedule.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widget_root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="@drawable/widget_bg_dark_gold"
+              android:orientation="vertical"
+              android:padding="14dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+
+                  <TextView
+                      android:id="@+id/widget_class_badge"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/widget_gold_highlight"
+                      android:paddingLeft="8dp"
+                      android:paddingRight="8dp"
+                      android:paddingTop="3dp"
+                      android:paddingBottom="3dp"
+                      android:text="11-Б"
+                      android:textColor="#F3D574"
+                      android:textSize="11sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/widget_day_title"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_marginStart="8dp"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:maxLines="1"
+                      android:text="Понеділок"
+                      android:textColor="#F6F4EE"
+                      android:textSize="15sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+
+              <TextView
+                  android:id="@+id/widget_status_line"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="4dp"
+                  android:ellipsize="end"
+                  android:maxLines="1"
+                  android:text="Сьогодні 6 уроків"
+                  android:textColor="#D4AF37"
+                  android:textSize="12sp" />
+
+              <TextView
+                  android:id="@+id/widget_weekend_text"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:gravity="center"
+                  android:text="Вихідний 🎉\nУроків сьогодні немає"
+                  android:textColor="#F3D574"
+                  android:textSize="15sp"
+                  android:textStyle="bold"
+                  android:visibility="gone" />
+
+              <LinearLayout
+                  android:id="@+id/widget_lessons_container"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:orientation="vertical">
+
+                  <TextView android:id="@+id/lesson_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+                  <TextView android:id="@+id/lesson_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+                  <TextView android:id="@+id/lesson_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+                  <TextView android:id="@+id/lesson_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+                  <TextView android:id="@+id/lesson_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+                  <TextView android:id="@+id/lesson_6" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+                  <TextView android:id="@+id/lesson_7" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:paddingTop="2dp" android:paddingBottom="2dp" android:textColor="#F6F4EE" android:textSize="12sp" />
+              </LinearLayout>
+          </LinearLayout>
+          EOF
+
+          cat << 'EOF' > /tmp/app/android/app/src/main/kotlin/com/school/schedule_11b/ScheduleWidgetProvider.kt
+          package com.school.schedule_11b
+
+          import android.app.PendingIntent
+          import android.appwidget.AppWidgetManager
+          import android.appwidget.AppWidgetProvider
+          import android.content.Context
+          import android.content.Intent
+          import android.graphics.Color
+          import android.os.Build
+          import android.view.View
+          import android.widget.RemoteViews
+          import es.antonborri.home_widget.HomeWidgetPlugin
+          import org.json.JSONArray
+          import java.util.Calendar
+
+          class ScheduleWidgetProvider : AppWidgetProvider() {
+
+              data class BellRange(val number: Int, val start: Int, val end: Int)
+
+              private val schedule = mapOf(
+                  Calendar.MONDAY to listOf(
+                      "Фізика", "Хімія", "Українська мова",
+                      "Українська література", "Інформатика", "Англійська мова"
+                  ),
+                  Calendar.TUESDAY to listOf(
+                      "Алгебра", "Фізика", "Захист України",
+                      "Історія України", "Українська мова", "Мистецтво"
+                  ),
+                  Calendar.WEDNESDAY to listOf(
+                      "Українська мова", "Українська література", "Біологія",
+                      "Фізкультура", "Англійська мова", "Захист України", "Мистецтво / Інформатика"
+                  ),
+                  Calendar.THURSDAY to listOf(
+                      "Хімія", "Українська мова", "Фізика",
+                      "Алгебра", "Геометрія", "Фізкультура"
+                  ),
+                  Calendar.FRIDAY to listOf(
+                      "Всесвітня історія", "Біологія", "Алгебра",
+                      "Географія", "Зарубіжна література", "Астрономія", "Фізкультура"
+                  )
+              )
+
+              private val dayNames = mapOf(
+                  Calendar.MONDAY to "Понеділок",
+                  Calendar.TUESDAY to "Вівторок",
+                  Calendar.WEDNESDAY to "Середа",
+                  Calendar.THURSDAY to "Четвер",
+                  Calendar.FRIDAY to "П'ятниця",
+                  Calendar.SATURDAY to "Субота",
+                  Calendar.SUNDAY to "Неділя"
+              )
+
+              private val rowIds = listOf(
+                  R.id.lesson_1, R.id.lesson_2, R.id.lesson_3, R.id.lesson_4,
+                  R.id.lesson_5, R.id.lesson_6, R.id.lesson_7
+              )
+
+              override fun onUpdate(
+                  context: Context,
+                  appWidgetManager: AppWidgetManager,
+                  appWidgetIds: IntArray
+              ) {
+                  val prefs = HomeWidgetPlugin.getData(context)
+                  val bellEnabled = prefs.getBoolean("bell_times_enabled", true)
+                  val bellJson = prefs.getString("bell_times_json", null)
+                  val bells = parseBells(bellJson)
+
+                  val cal = Calendar.getInstance()
+                  val dow = cal.get(Calendar.DAY_OF_WEEK)
+                  val nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+                  val lessons = schedule[dow]
+
+                  for (widgetId in appWidgetIds) {
+                      val views = RemoteViews(context.packageName, R.layout.widget_schedule)
+
+                      val launchIntent = Intent(context, MainActivity::class.java)
+                      val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                          PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                      } else {
+                          PendingIntent.FLAG_UPDATE_CURRENT
+                      }
+                      val pendingIntent = PendingIntent.getActivity(context, 0, launchIntent, flags)
+                      views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+                      views.setTextViewText(R.id.widget_day_title, dayNames[dow] ?: "")
+
+                      if (lessons == null) {
+                          views.setViewVisibility(R.id.widget_weekend_text, View.VISIBLE)
+                          views.setViewVisibility(R.id.widget_lessons_container, View.GONE)
+                          views.setTextViewText(R.id.widget_status_line, "Сьогодні без уроків")
+                      } else {
+                          views.setViewVisibility(R.id.widget_weekend_text, View.GONE)
+                          views.setViewVisibility(R.id.widget_lessons_container, View.VISIBLE)
+
+                          var currentNum: Int? = null
+                          var nextNum: Int? = null
+
+                          if (bellEnabled) {
+                              for (idx in lessons.indices) {
+                                  val num = idx + 1
+                                  val b = bells[num] ?: continue
+                                  if (nowMin in b.start until b.end) {
+                                      currentNum = num
+                                      break
+                                  } else if (nowMin < b.start && nextNum == null) {
+                                      nextNum = num
+                                  }
+                              }
+                          }
+
+                          val statusText = when {
+                              !bellEnabled -> "Сьогодні ${lessons.size} уроків"
+                              currentNum != null -> "Зараз: $currentNum. ${lessons[currentNum - 1]}"
+                              nextNum != null -> "Далі: $nextNum. ${lessons[nextNum - 1]}"
+                              else -> "Уроки завершено"
+                          }
+                          views.setTextViewText(R.id.widget_status_line, statusText)
+
+                          for (i in rowIds.indices) {
+                              if (i < lessons.size) {
+                                  val num = i + 1
+                                  val prefix = when (num) {
+                                      currentNum -> "▶ "
+                                      nextNum -> "• "
+                                      else -> ""
+                                  }
+                                  views.setViewVisibility(rowIds[i], View.VISIBLE)
+                                  views.setTextViewText(rowIds[i], "$prefix$num. ${lessons[i]}")
+                                  views.setTextColor(
+                                      rowIds[i],
+                                      when (num) {
+                                          currentNum -> Color.parseColor("#F3D574")
+                                          nextNum -> Color.parseColor("#D4AF37")
+                                          else -> Color.parseColor("#E6E3DC")
+                                      }
+                                  )
+                              } else {
+                                  views.setViewVisibility(rowIds[i], View.GONE)
+                              }
+                          }
+                      }
+
+                      appWidgetManager.updateAppWidget(widgetId, views)
+                  }
+              }
+
+              private fun parseBells(raw: String?): Map<Int, BellRange> {
+                  if (raw.isNullOrBlank()) {
+                      return mapOf(
+                          1 to BellRange(1, 510, 555),
+                          2 to BellRange(2, 565, 610),
+                          3 to BellRange(3, 630, 675),
+                          4 to BellRange(4, 695, 740),
+                          5 to BellRange(5, 750, 795),
+                          6 to BellRange(6, 805, 850),
+                          7 to BellRange(7, 860, 905)
+                      )
+                  }
+                  return try {
+                      val arr = JSONArray(raw)
+                      val map = mutableMapOf<Int, BellRange>()
+                      for (i in 0 until arr.length()) {
+                          val obj = arr.getJSONObject(i)
+                          val n = obj.getInt("number")
+                          map[n] = BellRange(n, obj.getInt("startMinutes"), obj.getInt("endMinutes"))
+                      }
+                      map
+                  } catch (_: Exception) {
+                      emptyMap()
+                  }
+              }
+          }
+          EOF
+
+          python3 - << 'PYEOF'
+          path = "/tmp/app/android/app/src/main/AndroidManifest.xml"
+          with open(path, "r") as f:
+              text = f.read()
+          if "INTERNET" not in text:
+              text = text.replace("<application", '<uses-permission android:name="android.permission.INTERNET"/>\n    <application', 1)
+          text = text.replace('android:label="schedule_11b"', 'android:label="Розклад 11-Б"')
+          receiver = """        <receiver
+                      android:name=".ScheduleWidgetProvider"
+                      android:exported="true"
+                      android:label="Розклад 11-Б">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/schedule_widget_info" />
+                  </receiver>
+              </application>"""
+          text = text.replace("</application>", receiver)
+          with open(path, "w") as f:
+              f.write(text)
+          PYEOF
+
+      - name: Build APK
+        working-directory: /tmp/app
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: schedule-11b-apk
+          path: /tmp/app/build/app/outputs/flutter-apk/app-release.apk
